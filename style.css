@@ -10,6 +10,15 @@
     --light: #cfc8b6; --dark: #64806d;
   }
 }
+/* Board colours. Green is the default, above. */
+:root[data-board="brown"], .swatch.brown { --light: #f0d9b5; --dark: #b58863; }
+:root[data-board="grey"], .swatch.grey { --light: #e4e5e6; --dark: #8f979d; }
+.swatch.green { --light: #ece4d0; --dark: #7d9b87; }
+@media (prefers-color-scheme: dark) {
+  :root[data-board="brown"], .swatch.brown { --light: #d6c09d; --dark: #96704f; }
+  :root[data-board="grey"], .swatch.grey { --light: #c6c9cb; --dark: #747c82; }
+  .swatch.green { --light: #cfc8b6; --dark: #64806d; }
+}
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 html { background: var(--bg); color: var(--fg); font: 16px/1.4 system-ui, sans-serif; overscroll-behavior: none; }
@@ -105,8 +114,14 @@ legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
 .choice input { accent-color: var(--main); width: 20px; height: 20px; margin: 0; flex: none; }
 .choice b, .choice small { display: block; }
 .choice small { color: var(--muted); }
-#sides { grid-template-columns: repeat(3, 1fr); }
-#sides .choice { padding-inline: 10px; gap: 8px; }
+#sides, #boardColours { grid-template-columns: repeat(3, 1fr); }
+#sides .choice, #boardColours .choice { padding-inline: 10px; gap: 8px; }
+
+/* Settings */
+#boardColours { margin-top: 16px; }
+#boardColours .choice { flex-direction: column; justify-content: center; }
+.swatch { width: 44px; height: 44px; border-radius: 6px;
+  background: conic-gradient(var(--dark) 25%, var(--light) 0 50%, var(--dark) 0 75%, var(--light) 0); }
 
 /* Summary */
 #summary { margin: auto 0; text-align: center; }

@@ -18,7 +18,7 @@
   <header>
     <h1>Chess Tutor</h1>
     <button id="playComputer" type="button">Play game</button>
-    <button id="menuButton" class="quiet" type="button">Backup</button>
+    <button id="menuButton" class="quiet" type="button">Settings</button>
   </header>
   <button id="update" type="button" hidden>New version ready. Tap to update.</button>
   <div id="path"></div>
@@ -99,7 +99,14 @@
 
 <dialog id="promotion" aria-label="Choose a piece"></dialog>
 
-<dialog id="menu" aria-label="Backup">
+<dialog id="menu" aria-label="Settings">
+  <h2>Settings</h2>
+  <fieldset id="boardColours">
+    <legend>Board colour</legend>
+    <label class="choice"><i class="swatch green"></i><span>Green</span><input type="radio" name="boardColour" value="green"></label>
+    <label class="choice"><i class="swatch brown"></i><span>Brown</span><input type="radio" name="boardColour" value="brown"></label>
+    <label class="choice"><i class="swatch grey"></i><span>Grey</span><input type="radio" name="boardColour" value="grey"></label>
+  </fieldset>
   <h2>Back up your progress</h2>
   <p>Your progress is saved on this phone only. Save a backup file to keep it safe or move it to another phone.</p>
   <p id="menuMessage" role="status"></p>

@@ -340,6 +340,21 @@ function showSummary() {
 $("toPath").addEventListener("click", () => history.back());
 $("nextTask").addEventListener("click", () => openTask(progress.completed.length));
 
+// --- Settings ---
+
+const COLOUR_KEY = "chess-tutor-board";
+const colours = [...document.querySelectorAll('input[name="boardColour"]')];
+function showColour(name) {
+  const input = colours.find((c) => c.value === name) ?? colours[0];
+  input.checked = true;
+  document.documentElement.dataset.board = input.value;
+}
+showColour(localStorage.getItem(COLOUR_KEY));
+$("boardColours").addEventListener("change", (e) => {
+  showColour(e.target.value);
+  try { localStorage.setItem(COLOUR_KEY, e.target.value); } catch { /* it still applies until the app is closed */ }
+});
+
 // --- Backup ---
 
 let incoming = null;
