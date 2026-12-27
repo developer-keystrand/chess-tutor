@@ -19,6 +19,7 @@
     <h1>Chess Tutor</h1>
     <button id="menuButton" class="quiet" type="button">Backup</button>
   </header>
+  <button id="update" type="button" hidden>New version ready. Tap to update.</button>
   <div id="path"></div>
 </main>
 
@@ -68,6 +69,7 @@
   </div>
   <input id="file" type="file" accept=".json,application/json" hidden>
   <p class="small">Puzzles from <a href="https://lichess.org">Lichess</a>. <a href="licences.txt">Licences</a></p>
+  <p class="small">Version <span id="version"></span></p>
 </dialog>
 <script type="module" src="app.js"></script>
 </body>

@@ -30,6 +30,7 @@ button.danger { background: var(--bad); border-color: var(--bad); color: var(--b
 /* Path */
 #pathScreen header { display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0;
   background: var(--bg); z-index: 1; padding: 4px 0; }
+#update { background: var(--last); border-color: var(--last); color: #23282a; margin-top: 8px; }
 #path h2 { font-size: 15px; color: var(--muted); margin: 20px 0 10px; }
 #path ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .task { width: 100%; display: flex; align-items: center; gap: 14px; text-align: left; padding: 10px 14px; }
@@ -40,6 +41,7 @@ button.danger { background: var(--bad); border-color: var(--bad); color: var(--b
 .task.current small { color: inherit; }
 .task.done { border-color: var(--good); }
 .task.lesson img { background: var(--light); }
+.task.mixed img, .task.extra img { background: var(--last); }
 .task.locked img { filter: grayscale(1); }
 
 /* Drill */

@@ -4,7 +4,9 @@ import { createBoard } from "./board.js";
 import { createLesson } from "./lesson.js";
 import lessons from "./lessons.js";
 import { loadProgress, parseProgress, saveProgress } from "./progress.js";
+import { tacticOf } from "./path.js";
 import { createTutor } from "./tutor.js";
+import version from "./version.js";
 
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -37,7 +39,14 @@ function showScreen(name) {
 
 const ICONS = {
   mateIn1: "wK", fork: "wN", pin: "wB", skewer: "wR", discoveredAttack: "wP", backRankMate: "bR", mateIn2: "wQ",
+  trappedPiece: "bN", capturingDefender: "bB", deflection: "bQ", promotion: "bP",
 };
+const LABELS = { lesson: "Lesson", drill: "Drill", extra: "Extra practice" };
+
+const title = (task) => (task.type === "mixed" ? "Mixed review" : `${LABELS[task.type]}: ${tacticOf(task).name.toLowerCase()}`);
+const about = (task) => (task.type === "mixed" ? "A mix of the tactics you've learned. Work out which one fits each position."
+  : task.type === "extra" ? `You've missed a few of these lately. ${tacticOf(task).about}`
+  : tacticOf(task).about);
 
 function showPath() {
   showScreen("path");
@@ -58,17 +67,17 @@ function showPath() {
     button.className = `task ${task.type} ${task.state}`;
     button.disabled = task.state === "locked";
     const icon = document.createElement("img");
-    icon.src = `pieces/${ICONS[task.tactic.id]}.svg`;
+    icon.src = `pieces/${task.type === "mixed" ? "wK" : ICONS[task.tactic]}.svg`;
     icon.alt = "";
     const text = document.createElement("span");
     const name = document.createElement("b");
-    name.textContent = task.type === "lesson" ? `Lesson: ${task.tactic.name.toLowerCase()}` : task.tactic.name;
+    name.textContent = title(task);
     const note = document.createElement("small");
     note.textContent = task.state === "locked" ? "Locked"
       : task.started ? "Carry on"
       : task.state === "current" ? "Start"
-      : task.type === "lesson" ? (task.result.missed ? "New lesson" : "Done")
-      : `${task.result.clean} of ${task.result.total} first time`;
+      : task.type === "lesson" ? (task.missed ? "New lesson" : "Done")
+      : `${task.clean} of ${task.total} first time`;
     text.append(name, note);
     button.append(icon, text);
     button.addEventListener("click", () => openTask(task.index));
@@ -83,16 +92,16 @@ function showPath() {
 function openTask(index) {
   tutor.open(index);
   if (!history.state?.inTask) history.pushState({ inTask: true }, "");
-  $("tacticName").textContent = tutor.task.tactic.name;
+  $("tacticName").textContent = title(tutor.task);
   const isLesson = tutor.task.type === "lesson";
-  lesson = isLesson ? createLesson(lessons[tutor.task.tactic.id]) : null;
+  lesson = isLesson ? createLesson(lessons[tutor.task.tactic]) : null;
   $("drillScreen").classList.toggle("lesson", isLesson);
   $("turn").hidden = isLesson;
   board.mark("right", []);
   board.mark("mark", []);
   showScreen("drill");
   if (isLesson) { showStep(); return; }
-  $("tacticAbout").textContent = tutor.task.tactic.about;
+  $("tacticAbout").textContent = about(tutor.task);
   showPuzzle();
 }
 
@@ -137,14 +146,20 @@ function yourTurn() {
   board.enable(true);
 }
 
-async function onMove(from, to) {
+/** In a mixed review, say which tactic it was once the puzzle is over. */
+const reveal = () => (tutor.task.type === "mixed" ? `Tactic: ${tutor.solvedTactic.name.toLowerCase()}. ` : "");
+
+/** His move, once he has chosen a piece for a promoting pawn. Null if he backs out. */
+async function fullMove(from, to) {
   const mine = run;
-  let promotion = "";
-  if (tutor.legalMoves(from).some((m) => m.to === to && m.promotion)) {
-    promotion = await askPromotion();
-    if (!promotion || mine !== run) return;
-  }
-  const uci = from + to + promotion;
+  if (!(lesson ?? tutor).legalMoves(from).some((m) => m.to === to && m.promotion)) return from + to;
+  const piece = await askPromotion();
+  return piece && mine === run ? from + to + piece : null;
+}
+
+async function onMove(from, to) {
+  const uci = await fullMove(from, to);
+  if (!uci) return;
   const answer = tutor.move(uci);
   if (answer.result === "illegal") return;
   run++;
@@ -168,7 +183,7 @@ async function onMove(from, to) {
       if (stopped()) return;
     }
     markCheck();
-    feedback("You'll see this one again at the end.", "bad");
+    feedback(`${reveal()}You'll see this one again at the end.`, "bad");
     done();
     return;
   }
@@ -178,7 +193,7 @@ async function onMove(from, to) {
   if (answer.result === "solved") {
     board.mark("right", [to]);
     markCheck();
-    feedback(answer.again ? "Correct! You'll see this one again at the end." : "Correct!", "good");
+    feedback(`Correct! ${reveal()}${answer.again ? "You'll see this one again at the end." : ""}`, "good");
     done();
     return;
   }
@@ -230,7 +245,9 @@ async function showStep() {
 }
 
 async function onLessonMove(from, to) {
-  const { result } = lesson.move(from + to);
+  const uci = await fullMove(from, to);
+  if (!uci) return;
+  const { result } = lesson.move(uci);
   if (result === "illegal") return;
   const mine = ++run;
   if (result === "wrong") {
@@ -244,7 +261,7 @@ async function onLessonMove(from, to) {
     return;
   }
   board.enable(false);
-  board.play(from + to);
+  board.play(uci);
   board.mark("mark", []);
   board.mark("right", [to]);
   markCheck(lesson);
@@ -262,7 +279,7 @@ function askPromotion() {
       button.type = "button";
       button.setAttribute("aria-label", name);
       const img = document.createElement("img");
-      img.src = `pieces/${tutor.side}${type.toUpperCase()}.svg`;
+      img.src = `pieces/${lesson ? "w" : tutor.side}${type.toUpperCase()}.svg`;
       img.alt = "";
       button.append(img);
       button.addEventListener("click", () => dialog.close(type));
@@ -295,14 +312,14 @@ $("close").addEventListener("click", () => history.back());
 function showSummary() {
   $("score").hidden = Boolean(lesson);
   if (lesson) {
-    $("summaryTactic").textContent = tutor.task.tactic.name;
+    $("summaryTactic").textContent = title(tutor.task);
     $("summaryTitle").textContent = "Lesson done";
     $("summaryText").textContent = "Next, practise it with real puzzles.";
     showScreen("summary");
     return;
   }
   const { clean, total } = tutor.drill;
-  $("summaryTactic").textContent = tutor.task.tactic.name;
+  $("summaryTactic").textContent = title(tutor.task);
   $("summaryTitle").textContent = clean === total ? "Perfect drill" : "Drill complete";
   $("score").textContent = `${clean}/${total}`;
   $("summaryText").textContent = clean === total
@@ -347,11 +364,9 @@ $("file").addEventListener("change", async () => {
   }
 });
 $("confirmImport").addEventListener("click", () => {
-  Object.assign(progress, incoming);
-  save();
-  resetMenu();
-  $("menu").close();
-  showPath();
+  // Start afresh from the restored progress.
+  saveProgress(localStorage, incoming);
+  location.reload();
 });
 
 // The phone's back button returns to the path.
@@ -359,6 +374,17 @@ history.replaceState(null, "");
 addEventListener("popstate", showPath);
 showPath();
 
+// --- Version and updates ---
+
+$("version").textContent = `${version.date} (${version.id.slice(0, 6)})`;
+$("update").addEventListener("click", () => location.reload());
+
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").then((reg) => reg.update()).catch(() => {});
+  const updating = Boolean(navigator.serviceWorker.controller); // false on the very first visit
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (updating) $("update").hidden = false; });
+  navigator.serviceWorker.register("sw.js").then((reg) => {
+    const check = () => reg.update().catch(() => {});
+    check();
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+  }).catch(() => {});
 }
