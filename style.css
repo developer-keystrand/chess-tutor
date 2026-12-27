@@ -29,7 +29,10 @@ button.danger { background: var(--bad); border-color: var(--bad); color: var(--b
 
 /* Path */
 #pathScreen header { display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0;
-  background: var(--bg); z-index: 1; padding: 4px 0; }
+  background: var(--bg); z-index: 1; padding: 4px 0; gap: 4px; }
+#pathScreen h1 { flex: 1; }
+#pathScreen h1, #playComputer { white-space: nowrap; }
+#playComputer { padding-inline: 12px; }
 #update { background: var(--last); border-color: var(--last); color: #23282a; margin-top: 8px; }
 #path h2 { font-size: 15px; color: var(--muted); margin: 20px 0 10px; }
 #path ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -45,7 +48,7 @@ button.danger { background: var(--bad); border-color: var(--bad); color: var(--b
 .task.locked img { filter: grayscale(1); }
 
 /* Drill */
-#drillScreen header { display: flex; align-items: center; gap: 10px; }
+#drillScreen header, #gameScreen header { display: flex; align-items: center; gap: 10px; }
 #bar { flex: 1; height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; }
 #bar i { display: block; height: 100%; width: 0; background: var(--main); border-radius: 6px; transition: width .3s; }
 #count { color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -54,7 +57,7 @@ button.danger { background: var(--bad); border-color: var(--bad); color: var(--b
 #intro p { color: var(--muted); min-height: 2.8em; }
 #drillScreen.lesson #intro p { color: var(--fg); min-height: 5.6em; }
 #turn { font-weight: 600; margin-bottom: 8px; }
-#board { position: relative; width: 100%; aspect-ratio: 1; display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr);
+.board { position: relative; width: 100%; aspect-ratio: 1; display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr);
   border-radius: 6px; touch-action: none; user-select: none; -webkit-user-select: none; }
 .square { position: relative; min-height: 0; padding: 0; border: 0; border-radius: 0; touch-action: none; }
 .square:active { filter: none; }
@@ -75,11 +78,29 @@ button.danger { background: var(--bad); border-color: var(--bad); color: var(--b
 .square.mark { box-shadow: inset 0 0 0 4px var(--pick); }
 .piece { position: absolute; top: 0; left: 0; width: 12.5%; height: 12.5%; pointer-events: none; transition: transform .24s ease; }
 .piece.dragging { z-index: 2; transition: none; }
-#feedback { min-height: 3em; padding: 12px 0; font-weight: 600; text-align: center; }
+#feedback, #gameMessage { min-height: 3em; padding: 12px 0; font-weight: 600; text-align: center; }
 .good { color: var(--good); }
 .bad { color: var(--bad); }
 footer { display: flex; gap: 10px; margin-top: auto; }
 footer button { flex: 1; }
+
+/* Game against the computer */
+#gameScreen header h2 { flex: 1; font-size: 20px; }
+#gameTurn { font-weight: 600; margin: 12px 0 8px; min-height: 1.4em; }
+#setupScreen header { display: flex; align-items: center; gap: 10px; }
+#setupScreen header h2 { font-size: 20px; }
+#setupScreen > p { color: var(--muted); margin: 8px 0 16px; }
+fieldset { border: 0; margin: 0 0 20px; padding: 0; display: grid; gap: 8px; }
+legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+.choice { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px; background: var(--card);
+  border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.choice:has(:checked) { border-color: var(--main); box-shadow: inset 0 0 0 1px var(--main); }
+.choice:has(:focus-visible) { outline: 3px solid var(--pick); outline-offset: 2px; }
+.choice input { accent-color: var(--main); width: 20px; height: 20px; margin: 0; flex: none; }
+.choice b, .choice small { display: block; }
+.choice small { color: var(--muted); }
+#sides { grid-template-columns: repeat(3, 1fr); }
+#sides .choice { padding-inline: 10px; gap: 8px; }
 
 /* Summary */
 #summary { margin: auto 0; text-align: center; }
@@ -97,5 +118,5 @@ a { color: inherit; }
 #promotion[open] { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 #promotion button { padding: 6px; background: var(--dark); }
 #promotion img { width: 100%; display: block; }
-@media (max-height: 640px) { #drillScreen.lesson #intro { margin: 0 0 6px; } #drillScreen.lesson #tacticName { display: none; } #intro p { min-height: 0; } #feedback { min-height: 2em; padding: 6px 0; } }
+@media (max-height: 640px) { #drillScreen.lesson #intro { margin: 0 0 6px; } #drillScreen.lesson #tacticName { display: none; } #intro p { min-height: 0; } #feedback, #gameMessage { min-height: 2em; padding: 6px 0; } }
 @media (prefers-reduced-motion: reduce) { .piece, #bar i { transition: none; } }

@@ -54,3 +54,13 @@ POSSIBILITY OF SUCH DAMAGE.
 ----
 
 Puzzles: Lichess open database (https://database.lichess.org), Creative Commons CC0.
+
+----
+
+Computer opponent: Stockfish.js 19.0.2, unmodified, the "lite single-threaded" build (files in engine/).
+Copyright (c) 2026 Chess.com, LLC; based on Stockfish, copyright (c) T. Romstad, M. Costalba, J. Kiiski,
+G. Linscott and other contributors. Neural network by Chris Bao (sscg13).
+
+Licensed under the GNU General Public License, version 3: see engine/Copying.txt. It comes with no warranty.
+Source code: https://github.com/nmrugg/stockfish.js (version 19.0.2, also in the npm package "stockfish")
+and https://github.com/official-stockfish/Stockfish.

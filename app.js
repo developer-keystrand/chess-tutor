@@ -1,6 +1,7 @@
 // The screens: connects the tutor to the page.
 import puzzles from "./puzzles.js";
 import { createBoard } from "./board.js";
+import { createGameScreen } from "./gameScreen.js";
 import { createLesson } from "./lesson.js";
 import lessons from "./lessons.js";
 import { loadProgress, parseProgress, saveProgress } from "./progress.js";
@@ -18,6 +19,7 @@ const board = createBoard($("board"), {
   legalMoves: (square) => (lesson ?? tutor).legalMoves(square),
   onMove: (from, to) => (lesson ? onLessonMove : onMove)(from, to),
 });
+const gameScreen = createGameScreen({ showScreen, askPromotion });
 let lesson = null; // the open lesson, or null in a drill
 let run = 0; // goes up whenever the board changes, so old animations stop
 
@@ -31,7 +33,7 @@ function save() {
 
 function showScreen(name) {
   run++;
-  for (const s of ["path", "drill", "summary"]) $(`${s}Screen`).hidden = s !== name;
+  for (const s of ["path", "drill", "summary", "setup", "game"]) $(`${s}Screen`).hidden = s !== name;
   scrollTo(0, 0);
 }
 
@@ -49,7 +51,9 @@ const about = (task) => (task.type === "mixed" ? "A mix of the tactics you've le
   : tacticOf(task).about);
 
 function showPath() {
+  gameScreen.leave();
   showScreen("path");
+  $("playComputer").textContent = gameScreen.unfinished ? "Resume game" : "Play game";
   const list = $("path");
   list.replaceChildren();
   let lap = 0, section;
@@ -89,9 +93,14 @@ function showPath() {
 
 // --- Drill ---
 
+/** Lets the phone's back button return to the path. */
+function leavePath() {
+  if (!history.state?.inTask) history.pushState({ inTask: true }, "");
+}
+
 function openTask(index) {
   tutor.open(index);
-  if (!history.state?.inTask) history.pushState({ inTask: true }, "");
+  leavePath();
   $("tacticName").textContent = title(tutor.task);
   const isLesson = tutor.task.type === "lesson";
   lesson = isLesson ? createLesson(lessons[tutor.task.tactic]) : null;
@@ -153,7 +162,7 @@ const reveal = () => (tutor.task.type === "mixed" ? `Tactic: ${tutor.solvedTacti
 async function fullMove(from, to) {
   const mine = run;
   if (!(lesson ?? tutor).legalMoves(from).some((m) => m.to === to && m.promotion)) return from + to;
-  const piece = await askPromotion();
+  const piece = await askPromotion(lesson ? "w" : tutor.side);
   return piece && mine === run ? from + to + piece : null;
 }
 
@@ -271,7 +280,7 @@ async function onLessonMove(from, to) {
   $("continue").hidden = false;
 }
 
-function askPromotion() {
+function askPromotion(side) {
   const dialog = $("promotion");
   return new Promise((choose) => {
     dialog.replaceChildren(...[["q", "Queen"], ["r", "Rook"], ["b", "Bishop"], ["n", "Knight"]].map(([type, name]) => {
@@ -279,7 +288,7 @@ function askPromotion() {
       button.type = "button";
       button.setAttribute("aria-label", name);
       const img = document.createElement("img");
-      img.src = `pieces/${lesson ? "w" : tutor.side}${type.toUpperCase()}.svg`;
+      img.src = `pieces/${side}${type.toUpperCase()}.svg`;
       img.alt = "";
       button.append(img);
       button.addEventListener("click", () => dialog.close(type));
@@ -305,7 +314,8 @@ $("continue").addEventListener("click", () => {
   if (tutor.next()) showPuzzle();
   else showSummary();
 });
-$("close").addEventListener("click", () => history.back());
+for (const id of ["close", "closeSetup", "closeGame"]) $(id).addEventListener("click", () => history.back());
+$("playComputer").addEventListener("click", () => { leavePath(); gameScreen.open(); });
 
 // --- Summary ---
 

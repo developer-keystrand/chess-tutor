@@ -17,6 +17,7 @@
 <main id="pathScreen">
   <header>
     <h1>Chess Tutor</h1>
+    <button id="playComputer" type="button">Play game</button>
     <button id="menuButton" class="quiet" type="button">Backup</button>
   </header>
   <button id="update" type="button" hidden>New version ready. Tap to update.</button>
@@ -34,7 +35,7 @@
     <p id="tacticAbout"></p>
   </div>
   <p id="turn"></p>
-  <div id="board"></div>
+  <div id="board" class="board"></div>
   <p id="feedback" role="status"></p>
   <footer>
     <button id="hint" type="button">Hint</button>
@@ -55,6 +56,45 @@
   </footer>
 </main>
 
+<main id="setupScreen" hidden>
+  <header>
+    <button id="closeSetup" class="quiet" type="button" aria-label="Back to the path">✕</button>
+    <h2>Play the computer</h2>
+  </header>
+  <p>This is a test version. Try a few levels and see which one feels like a fair game.</p>
+  <fieldset id="levels"><legend>Level</legend></fieldset>
+  <fieldset id="sides">
+    <legend>Your side</legend>
+    <label class="choice"><input type="radio" name="side" value="w" checked> White</label>
+    <label class="choice"><input type="radio" name="side" value="b"> Black</label>
+    <label class="choice"><input type="radio" name="side" value="any"> Either</label>
+  </fieldset>
+  <footer><button id="startGame" class="main" type="button">Start</button></footer>
+</main>
+
+<main id="gameScreen" hidden>
+  <header>
+    <button id="closeGame" class="quiet" type="button" aria-label="Back to the path">✕</button>
+    <h2 id="gameTitle"></h2>
+    <button id="resign" class="quiet" type="button">Resign</button>
+  </header>
+  <p id="gameTurn" role="status"></p>
+  <div id="gameBoard" class="board"></div>
+  <p id="gameMessage" role="status"></p>
+  <footer>
+    <button id="retry" class="main" type="button" hidden>Try again</button>
+    <button id="newGame" class="main" type="button" hidden>New game</button>
+  </footer>
+</main>
+
+<dialog id="confirmResign" aria-label="Resign">
+  <h2>Resign this game?</h2>
+  <div class="stack">
+    <button id="resignYes" class="danger" type="button">Resign</button>
+    <button id="resignNo" type="button">Keep playing</button>
+  </div>
+</dialog>
+
 <dialog id="promotion" aria-label="Choose a piece"></dialog>
 
 <dialog id="menu" aria-label="Backup">
@@ -68,7 +108,7 @@
     <button id="closeMenu" class="quiet" type="button">Close</button>
   </div>
   <input id="file" type="file" accept=".json,application/json" hidden>
-  <p class="small">Puzzles from <a href="https://lichess.org">Lichess</a>. <a href="licences.txt">Licences</a></p>
+  <p class="small">Puzzles from <a href="https://lichess.org">Lichess</a>. Computer opponent: <a href="https://stockfishchess.org">Stockfish</a>. <a href="licences.txt">Licences</a></p>
   <p class="small">Version <span id="version"></span></p>
 </dialog>
 <script type="module" src="app.js"></script>
