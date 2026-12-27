@@ -1,6 +1,6 @@
 // Works offline: serves one complete set of files, and swaps the whole set when a new version is out.
 // VERSION is a fingerprint of the files. After any change run: node tools/stamp_version.mjs
-const VERSION = "chess-tutor-9bb393db68";
+const VERSION = "chess-tutor-2d07924711";
 // The chess engine is large and rarely changes, so engine.js downloads it when it's first needed, into its own cache.
 const ENGINE = "chess-tutor-engine-";
 const FILES = ["./", "index.html", "style.css", "app.js", "board.js", "engine.js", "game.js", "gameScreen.js", "lesson.js", "lessons.js", "opponent.js", "path.js", "progress.js", "puzzles.js", "tutor.js", "version.js",

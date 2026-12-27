@@ -1,5 +1,5 @@
 // The screens for a game against the computer: choosing a level, and playing.
-import { createBoard } from "./board.js";
+import { createBoard, NAMES } from "./board.js";
 import { startEngine } from "./engine.js";
 import { createGame, loadGame, saveGame } from "./game.js";
 import { chooseMove, LEVELS } from "./opponent.js";
@@ -59,6 +59,27 @@ export function createGameScreen({ showScreen, askPromotion }) {
     }
   }
 
+  /** One side's row: the pieces it has taken, and its lead if it's ahead. */
+  function showScore(id, pieces, color, lead) {
+    const images = pieces.map((type, i) => {
+      const img = document.createElement("img");
+      img.src = `pieces/${color}${type.toUpperCase()}.svg`;
+      img.alt = NAMES[type];
+      if (i > 0 && pieces[i - 1] !== type) img.className = "new"; // a gap between kinds
+      return img;
+    });
+    const points = document.createElement("b");
+    if (lead > 0) points.textContent = `+${lead}`;
+    $(id).replaceChildren(...images, points);
+  }
+
+  function showScores() {
+    const { taken, lost, lead } = game.score;
+    const [mine, theirs] = game.side === "w" ? ["w", "b"] : ["b", "w"];
+    showScore("yourScore", taken, theirs, lead);
+    showScore("computerScore", lost, mine, -lead);
+  }
+
   function showGame() {
     turn++;
     showScreen("game");
@@ -73,6 +94,7 @@ export function createGameScreen({ showScreen, askPromotion }) {
   /** Hand over to whoever moves next, or show how the game ended. */
   function nextTurn() {
     const { result } = game;
+    showScores();
     board.mark("check", game.inCheck ? [board.kingSquare(game.fen.split(" ")[1])] : []);
     board.enable(game.yourTurn);
     $("retry").hidden = true;

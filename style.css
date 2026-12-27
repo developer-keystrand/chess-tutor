@@ -87,6 +87,12 @@ footer button { flex: 1; }
 /* Game against the computer */
 #gameScreen header h2 { flex: 1; font-size: 20px; }
 #gameTurn { font-weight: 600; margin: 12px 0 8px; min-height: 1.4em; }
+.score { display: flex; align-items: center; height: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.score img { width: 24px; height: 24px; margin-right: -8px; }
+@media (prefers-color-scheme: dark) { .score img { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); } }
+.score img.new { margin-left: 6px; }
+.score b { margin-left: 16px; }
+.score b:first-child { margin-left: 4px; }
 #setupScreen header { display: flex; align-items: center; gap: 10px; }
 #setupScreen header h2 { font-size: 20px; }
 #setupScreen > p { color: var(--muted); margin: 8px 0 16px; }

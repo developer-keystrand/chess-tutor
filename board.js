@@ -1,6 +1,6 @@
 // The board: draws a position and reports the moves he makes. It knows nothing about puzzles.
 
-const NAMES = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
+export const NAMES = { p: "pawn", n: "knight", b: "bishop", r: "rook", q: "queen", k: "king" };
 
 export function createBoard(root, { legalMoves, onMove }) {
   let flipped = false, selected = null, targets = [], enabled = false, drag = null;
