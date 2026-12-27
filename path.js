@@ -14,10 +14,18 @@ export const DRILL_SIZE = 6;
 const FIRST_RATING = 600, RANGE = 300, LAP_STEP = 100;
 const MIN_CHOICE = 60; // a range needs at least this many puzzles to be worth using
 
+const FIRST_LAP = TACTICS.length * 2; // lap 1 has a lesson before each drill
+
 export function taskAt(index) {
-  const tactic = TACTICS[index % TACTICS.length];
-  return { index, type: "drill", lap: Math.floor(index / TACTICS.length) + 1, tactic };
+  if (index < FIRST_LAP) {
+    return { index, type: index % 2 ? "drill" : "lesson", lap: 1, tactic: TACTICS[Math.floor(index / 2)] };
+  }
+  const later = index - FIRST_LAP;
+  return { index, type: "drill", lap: Math.floor(later / TACTICS.length) + 2, tactic: TACTICS[later % TACTICS.length] };
 }
+
+/** The first task after a lap. */
+export const lapEnd = (lap) => FIRST_LAP + (lap - 1) * TACTICS.length;
 
 /** The puzzles a task can draw on. Past the hardest puzzles available, the hardest range is reused. */
 export function puzzlesFor(task, puzzles) {

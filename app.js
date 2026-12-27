@@ -1,6 +1,8 @@
 // The screens: connects the tutor to the page.
 import puzzles from "./puzzles.js";
 import { createBoard } from "./board.js";
+import { createLesson } from "./lesson.js";
+import lessons from "./lessons.js";
 import { loadProgress, parseProgress, saveProgress } from "./progress.js";
 import { createTutor } from "./tutor.js";
 
@@ -10,7 +12,11 @@ const SLIDE = 260, PAUSE = 450;
 
 const progress = loadProgress(localStorage);
 const tutor = createTutor({ puzzles, progress, save });
-const board = createBoard($("board"), { legalMoves: tutor.legalMoves, onMove });
+const board = createBoard($("board"), {
+  legalMoves: (square) => (lesson ?? tutor).legalMoves(square),
+  onMove: (from, to) => (lesson ? onLessonMove : onMove)(from, to),
+});
+let lesson = null; // the open lesson, or null in a drill
 let run = 0; // goes up whenever the board changes, so old animations stop
 
 function save() {
@@ -49,18 +55,19 @@ function showPath() {
     const item = document.createElement("li");
     const button = document.createElement("button");
     button.type = "button";
-    button.className = `task ${task.state}`;
+    button.className = `task ${task.type} ${task.state}`;
     button.disabled = task.state === "locked";
     const icon = document.createElement("img");
     icon.src = `pieces/${ICONS[task.tactic.id]}.svg`;
     icon.alt = "";
     const text = document.createElement("span");
     const name = document.createElement("b");
-    name.textContent = task.tactic.name;
+    name.textContent = task.type === "lesson" ? `Lesson: ${task.tactic.name.toLowerCase()}` : task.tactic.name;
     const note = document.createElement("small");
     note.textContent = task.state === "locked" ? "Locked"
       : task.started ? "Carry on"
       : task.state === "current" ? "Start"
+      : task.type === "lesson" ? (task.result.missed ? "New lesson" : "Done")
       : `${task.result.clean} of ${task.result.total} first time`;
     text.append(name, note);
     button.append(icon, text);
@@ -77,8 +84,15 @@ function openTask(index) {
   tutor.open(index);
   if (!history.state?.inTask) history.pushState({ inTask: true }, "");
   $("tacticName").textContent = tutor.task.tactic.name;
-  $("tacticAbout").textContent = tutor.task.tactic.about;
+  const isLesson = tutor.task.type === "lesson";
+  lesson = isLesson ? createLesson(lessons[tutor.task.tactic.id]) : null;
+  $("drillScreen").classList.toggle("lesson", isLesson);
+  $("turn").hidden = isLesson;
+  board.mark("right", []);
+  board.mark("mark", []);
   showScreen("drill");
+  if (isLesson) { showStep(); return; }
+  $("tacticAbout").textContent = tutor.task.tactic.about;
   showPuzzle();
 }
 
@@ -87,17 +101,16 @@ function feedback(text, kind = "") {
   $("feedback").className = kind;
 }
 
-function showCount() {
-  const { done, total } = tutor.drill;
+function showCount(done = tutor.drill.done, total = tutor.drill.total) {
   $("bar").firstElementChild.style.width = `${(done / total) * 100}%`;
   $("bar").setAttribute("aria-valuemax", total);
   $("bar").setAttribute("aria-valuenow", done);
   $("count").textContent = `${done}/${total}`;
 }
 
-const markCheck = () => {
-  const turn = tutor.fen.split(" ")[1];
-  board.mark("check", tutor.inCheck ? [board.kingSquare(turn)] : []);
+const markCheck = (position = tutor) => {
+  const turn = position.fen.split(" ")[1];
+  board.mark("check", position.inCheck ? [board.kingSquare(turn)] : []);
 };
 
 async function showPuzzle() {
@@ -184,6 +197,63 @@ function done() {
   $("continue").hidden = false;
 }
 
+// --- Lesson ---
+
+async function showStep() {
+  const mine = ++run;
+  const { step } = lesson;
+  showCount(lesson.done, lesson.total);
+  feedback("");
+  $("tacticAbout").textContent = step.text;
+  $("continue").hidden = lesson.waiting;
+  $("hint").hidden = !lesson.waiting;
+  $("hint").disabled = true;
+  board.enable(false);
+  for (const name of ["right", "check", "mark"]) board.mark(name, []);
+  if (step.fen) {
+    board.show(lesson.before, "w");
+    board.mark("last", []);
+  }
+  if (step.play) {
+    await wait(PAUSE);
+    if (mine !== run) return;
+    board.play(step.play);
+    await wait(SLIDE);
+    if (mine !== run) return;
+  }
+  board.mark("mark", step.marks ?? []);
+  markCheck(lesson);
+  if (lesson.waiting) {
+    $("hint").disabled = false;
+    board.enable(true);
+  }
+}
+
+async function onLessonMove(from, to) {
+  const { result } = lesson.move(from + to);
+  if (result === "illegal") return;
+  const mine = ++run;
+  if (result === "wrong") {
+    board.enable(false);
+    board.mark("wrong", [from, to]);
+    feedback("Not that one. Try again.", "bad");
+    await wait(PAUSE + SLIDE);
+    if (mine !== run) return;
+    board.mark("wrong", []);
+    board.enable(true);
+    return;
+  }
+  board.enable(false);
+  board.play(from + to);
+  board.mark("mark", []);
+  board.mark("right", [to]);
+  markCheck(lesson);
+  feedback(lesson.step.right, "good");
+  showCount(lesson.done + 1, lesson.total);
+  $("hint").hidden = true;
+  $("continue").hidden = false;
+}
+
 function askPromotion() {
   const dialog = $("promotion");
   return new Promise((choose) => {
@@ -205,10 +275,15 @@ function askPromotion() {
 }
 
 $("hint").addEventListener("click", () => {
-  board.hint(tutor.hint());
+  board.hint(lesson ? lesson.step.ask[0].slice(0, 2) : tutor.hint());
   feedback("Move this piece.");
 });
 $("continue").addEventListener("click", () => {
+  if (lesson) {
+    if (lesson.next()) showStep();
+    else { tutor.finishLesson(); showSummary(); }
+    return;
+  }
   for (const name of ["right", "check"]) board.mark(name, []);
   if (tutor.next()) showPuzzle();
   else showSummary();
@@ -218,6 +293,14 @@ $("close").addEventListener("click", () => history.back());
 // --- Summary ---
 
 function showSummary() {
+  $("score").hidden = Boolean(lesson);
+  if (lesson) {
+    $("summaryTactic").textContent = tutor.task.tactic.name;
+    $("summaryTitle").textContent = "Lesson done";
+    $("summaryText").textContent = "Next, practise it with real puzzles.";
+    showScreen("summary");
+    return;
+  }
   const { clean, total } = tutor.drill;
   $("summaryTactic").textContent = tutor.task.tactic.name;
   $("summaryTitle").textContent = clean === total ? "Perfect drill" : "Drill complete";

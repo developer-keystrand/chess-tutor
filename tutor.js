@@ -1,6 +1,6 @@
 // The tutor: decides what comes next. No screen code, so it can be tested on its own.
 import { Chess } from "./lib/chess.js";
-import { choosePuzzles, TACTICS, taskAt } from "./path.js";
+import { choosePuzzles, lapEnd, taskAt } from "./path.js";
 
 export const MAX_WRONG = 3;
 
@@ -33,6 +33,7 @@ export function createTutor({ puzzles, progress, save = () => {}, now = Date.now
   function open(index) {
     if (!Number.isInteger(index) || index < 0 || index > progress.completed.length) throw new Error("That task is locked");
     task = taskAt(index);
+    if (task.type === "lesson") { phase = "idle"; return; }
     drill = progress.drills[index];
     if (!drill || !drill.queue.every((id) => byId.has(id))) {
       const lastUsed = new Map(progress.attempts.map((a) => [a.puzzle, a.at]));
@@ -117,8 +118,13 @@ export function createTutor({ puzzles, progress, save = () => {}, now = Date.now
     return true;
   }
 
+  function finishLesson() {
+    progress.completed[task.index] = { lesson: true, at: now() };
+    save();
+  }
+
   return {
-    open, move, hint, next,
+    open, move, hint, next, finishLesson,
     legalMoves: (square) => (phase === "solving" ? chess.moves({ square, verbose: true }) : []),
     get phase() { return phase; },
     get task() { return task; },
@@ -131,7 +137,7 @@ export function createTutor({ puzzles, progress, save = () => {}, now = Date.now
     /** The path so far, plus enough locked tasks to show what's ahead. */
     path() {
       const current = progress.completed.length;
-      const end = (taskAt(current).lap + 1) * TACTICS.length;
+      const end = lapEnd(taskAt(current).lap + 1);
       return Array.from({ length: end }, (_, i) => ({
         ...taskAt(i),
         state: i < current ? "done" : i === current ? "current" : "locked",

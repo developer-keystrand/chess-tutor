@@ -39,6 +39,7 @@ button.danger { background: var(--bad); border-color: var(--bad); color: var(--b
 .task.current { background: var(--main); border-color: var(--main); color: var(--on-main); padding-block: 18px; }
 .task.current small { color: inherit; }
 .task.done { border-color: var(--good); }
+.task.lesson img { background: var(--light); }
 .task.locked img { filter: grayscale(1); }
 
 /* Drill */
@@ -49,6 +50,7 @@ button.danger { background: var(--bad); border-color: var(--bad); color: var(--b
 #intro { margin: 8px 0 12px; }
 #intro h2 { font-size: 20px; }
 #intro p { color: var(--muted); min-height: 2.8em; }
+#drillScreen.lesson #intro p { color: var(--fg); min-height: 5.6em; }
 #turn { font-weight: 600; margin-bottom: 8px; }
 #board { position: relative; width: 100%; aspect-ratio: 1; display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr);
   border-radius: 6px; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -68,6 +70,7 @@ button.danger { background: var(--bad); border-color: var(--bad); color: var(--b
 .square.right { box-shadow: inset 0 0 0 99px color-mix(in srgb, #2f9e6e 65%, transparent); }
 .square.wrong { box-shadow: inset 0 0 0 99px color-mix(in srgb, #d8402f 55%, transparent); }
 .square.hint { box-shadow: inset 0 0 0 5px var(--pick); }
+.square.mark { box-shadow: inset 0 0 0 4px var(--pick); }
 .piece { position: absolute; top: 0; left: 0; width: 12.5%; height: 12.5%; pointer-events: none; transition: transform .24s ease; }
 .piece.dragging { z-index: 2; transition: none; }
 #feedback { min-height: 3em; padding: 12px 0; font-weight: 600; text-align: center; }
@@ -92,5 +95,5 @@ a { color: inherit; }
 #promotion[open] { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 #promotion button { padding: 6px; background: var(--dark); }
 #promotion img { width: 100%; display: block; }
-@media (max-height: 640px) { #intro p { min-height: 0; } #feedback { min-height: 2em; padding: 6px 0; } }
+@media (max-height: 640px) { #drillScreen.lesson #intro { margin: 0 0 6px; } #drillScreen.lesson #tacticName { display: none; } #intro p { min-height: 0; } #feedback { min-height: 2em; padding: 6px 0; } }
 @media (prefers-reduced-motion: reduce) { .piece, #bar i { transition: none; } }

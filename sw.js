@@ -1,7 +1,7 @@
 // Works offline: serves one complete set of files, and swaps the whole set when a new version is out.
 // VERSION is a fingerprint of the files. After any change run: node tools/stamp_version.mjs
-const VERSION = "chess-tutor-a15403843b";
-const FILES = ["./", "index.html", "style.css", "app.js", "board.js", "path.js", "progress.js", "puzzles.js", "tutor.js",
+const VERSION = "chess-tutor-beed2cdc17";
+const FILES = ["./", "index.html", "style.css", "app.js", "board.js", "lesson.js", "lessons.js", "path.js", "progress.js", "puzzles.js", "tutor.js",
   "lib/chess.js", "manifest.webmanifest", "licences.txt", "icon.svg", "icon-180.png", "icon-192.png", "icon-512.png",
   ...["w", "b"].flatMap((c) => [..."KQRBNP"].map((p) => `pieces/${c}${p}.svg`))];
 

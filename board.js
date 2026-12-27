@@ -53,6 +53,7 @@ export function createBoard(root, { legalMoves, onMove }) {
     flipped = side === "b";
     drag = null;
     clear();
+    mark("wrong", []);
     for (const el of pieces.values()) el.remove();
     pieces.clear();
     squares.clear();
