@@ -1,4 +1,5 @@
 // The screens: connects the tutor to the page.
+import { dayOf, record, statsOf } from "./activity.js";
 import puzzles from "./puzzles.js";
 import { createBoard } from "./board.js";
 import { createGameScreen } from "./gameScreen.js";
@@ -19,7 +20,14 @@ const board = createBoard($("board"), {
   legalMoves: (square) => (lesson ?? tutor).legalMoves(square),
   onMove: (from, to) => (lesson ? onLessonMove : onMove)(from, to),
 });
-const gameScreen = createGameScreen({ showScreen, askPromotion });
+const gameScreen = createGameScreen({
+  showScreen, askPromotion,
+  onFinish(game) {
+    record(progress.log, { type: "game", ...game }, Date.now());
+    save();
+    return earned();
+  },
+});
 let lesson = null; // the open lesson, or null in a drill
 let run = 0; // goes up whenever the board changes, so old animations stop
 
@@ -33,7 +41,7 @@ function save() {
 
 function showScreen(name) {
   run++;
-  for (const s of ["path", "drill", "summary", "setup", "game"]) $(`${s}Screen`).hidden = s !== name;
+  for (const s of ["path", "drill", "summary", "progress", "setup", "game"]) $(`${s}Screen`).hidden = s !== name;
   scrollTo(0, 0);
 }
 
@@ -53,6 +61,7 @@ const about = (task) => (task.type === "mixed" ? "A mix of the tactics you've le
 function showPath() {
   gameScreen.leave();
   showScreen("path");
+  showStats();
   $("playComputer").textContent = gameScreen.unfinished ? "Resume game" : "Play game";
   const list = $("path");
   list.replaceChildren();
@@ -90,6 +99,51 @@ function showPath() {
   }
   list.querySelector(".current").scrollIntoView({ block: "center" });
 }
+
+// --- Points, streak and weekly stats ---
+
+const stats = () => statsOf(progress.log, dayOf(Date.now()));
+const many = (n, one, more = `${one}s`) => `${n.toLocaleString("en")} ${n === 1 ? one : more}`;
+const streakText = (n) => (n ? `${n}-day streak` : "No streak yet");
+
+/** What the last finished activity earned. */
+function earned() {
+  const { points, replay } = progress.log.at(-1);
+  return `+${many(points, "point")}${replay ? " (half for a replay)" : ""} · ${streakText(stats().streak)}`;
+}
+
+function showStats() {
+  const s = stats();
+  $("statsStreak").textContent = streakText(s.streak);
+  $("statsPoints").textContent = many(s.points, "point");
+
+  $("streakNow").textContent = many(s.streak, "day");
+  $("streakToday").textContent = s.playedToday ? "Done for today."
+    : !s.streak ? "Finish one activity today to start a streak."
+    : s.canMissToday ? "Finish one activity today to add to it."
+    : "You've missed a day this week. Finish one activity today to keep your streak.";
+  $("streakLongest").textContent = `Longest: ${many(s.longest, "day")}`;
+
+  $("week").replaceChildren(...s.week.days.map(({ played, missed, today }, i) => {
+    const item = document.createElement("li");
+    item.className = [played && "played", today && "today"].filter(Boolean).join(" ");
+    const name = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][i];
+    item.setAttribute("aria-label", `${name}${today ? ", today" : ""}${played ? ": done" : missed ? ": missed" : ""}`);
+    const mark = document.createElement("i");
+    mark.textContent = played ? "✓" : missed ? "–" : "";
+    item.append(name.slice(0, 2), mark);
+    return item;
+  }));
+  const totals = (t) => `${many(t.activities, "activity", "activities")}, ${many(t.points, "point")}`;
+  $("weekTotals").textContent = totals(s.week);
+  $("weekBest").textContent = !s.best ? "Your first week. Next week you can try to beat it."
+    : s.week.activities > s.best.activities ? `Your best week yet. Before this: ${totals(s.best)}`
+    : `Best week to beat: ${totals(s.best)}`;
+  $("pointsTotal").textContent = s.points.toLocaleString("en");
+}
+$("stats").addEventListener("click", () => { leavePath(); showStats(); showScreen("progress"); });
+// The day may have changed while the app was in the background.
+document.addEventListener("visibilitychange", () => { if (!document.hidden) showStats(); });
 
 // --- Drill ---
 
@@ -314,12 +368,13 @@ $("continue").addEventListener("click", () => {
   if (tutor.next()) showPuzzle();
   else showSummary();
 });
-for (const id of ["close", "closeSetup", "closeGame"]) $(id).addEventListener("click", () => history.back());
+for (const id of ["close", "closeProgress", "closeSetup", "closeGame"]) $(id).addEventListener("click", () => history.back());
 $("playComputer").addEventListener("click", () => { leavePath(); gameScreen.open(); });
 
 // --- Summary ---
 
 function showSummary() {
+  $("earned").textContent = earned();
   $("score").hidden = Boolean(lesson);
   if (lesson) {
     $("summaryTactic").textContent = title(tutor.task);

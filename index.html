@@ -19,6 +19,7 @@
     <h1>Chess Tutor</h1>
     <button id="playComputer" type="button">Play game</button>
     <button id="menuButton" class="quiet" type="button">Settings</button>
+    <button id="stats" type="button"><b id="statsStreak"></b><span id="statsPoints"></span></button>
   </header>
   <button id="update" type="button" hidden>New version ready. Tap to update.</button>
   <div id="path"></div>
@@ -49,11 +50,37 @@
     <h2 id="summaryTitle"></h2>
     <p id="score"></p>
     <p id="summaryText"></p>
+    <p id="earned" class="earned"></p>
   </div>
   <footer>
     <button id="toPath" type="button">Back to path</button>
     <button id="nextTask" class="main" type="button">Next task</button>
   </footer>
+</main>
+
+<main id="progressScreen" hidden>
+  <header>
+    <button id="closeProgress" class="quiet" type="button" aria-label="Back to the path">✕</button>
+    <h2>Your progress</h2>
+  </header>
+  <section>
+    <h3>Streak</h3>
+    <p id="streakNow" class="big"></p>
+    <p id="streakToday"></p>
+    <p id="streakLongest"></p>
+  </section>
+  <section>
+    <h3>This week</h3>
+    <ol id="week"></ol>
+    <p id="weekTotals"></p>
+    <p id="weekBest"></p>
+  </section>
+  <section>
+    <h3>Points</h3>
+    <p id="pointsTotal" class="big"></p>
+  </section>
+  <p class="small">A finished lesson, drill, mixed review, extra practice or game is one activity. One a day keeps your
+    streak. You can miss one day each week, Monday to Sunday. Replays earn half points, and a game you resign doesn't count.</p>
 </main>
 
 <main id="setupScreen" hidden>
@@ -83,6 +110,7 @@
   <div id="gameBoard" class="board"></div>
   <p id="yourScore" class="score"></p>
   <p id="gameMessage" role="status"></p>
+  <p id="gameEarned" class="earned" role="status"></p>
   <footer>
     <button id="retry" class="main" type="button" hidden>Try again</button>
     <button id="newGame" class="main" type="button" hidden>New game</button>

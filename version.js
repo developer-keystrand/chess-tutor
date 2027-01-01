@@ -1,2 +1,2 @@
 // Written by tools/stamp_version.mjs
-export default { date: "2026-12-27", id: "793bf0d880" };
+export default { date: "2027-01-01", id: "93c53599ba" };

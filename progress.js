@@ -3,12 +3,14 @@
 //   current:   the task he's on (null only before the tutor first picks one)
 //   attempts:  every puzzle attempt
 //   drills:    unfinished drills, by their place on the path
+//   log:       every finished activity, including games and replays (see activity.js)
+import { ACTIVITY_TYPES, record } from "./activity.js";
 import { TACTICS, TASK_TYPES } from "./path.js";
 
 export const KEY = "chess-tutor-progress";
-const FORMAT = 3;
+const FORMAT = 4;
 
-export const emptyProgress = () => ({ format: FORMAT, completed: [], current: null, attempts: [], drills: {} });
+export const emptyProgress = () => ({ format: FORMAT, completed: [], current: null, attempts: [], drills: {}, log: [] });
 
 const isObject = (x) => typeof x === "object" && x !== null && !Array.isArray(x);
 const count = (n) => Number.isInteger(n) && n >= 0;
@@ -41,19 +43,30 @@ function from2(p) {
   return { ...p, format: 3, completed, current: stay ? taskAt(here) : null };
 }
 
+/** Format 3 had no log, so estimate one from the finished tasks. Replays and games weren't dated, so they're lost. */
+function from3(p) {
+  const log = [];
+  const dated = p.completed.filter((c) => Number.isFinite(c.at)).sort((a, b) => a.at - b.at);
+  for (const { at, ...task } of dated) record(log, task, at);
+  return { ...p, format: 4, log };
+}
+
 function validOld(p) {
   return p.completed.every((c) => isObject(c) && (c.lesson === true || (count(c.clean) && count(c.total))));
 }
 const validNow = (p) => p.completed.every((c) => isTask(c) && (c.type === "lesson" || (count(c.clean) && count(c.total))))
   && (p.current === null || isTask(p.current));
+const validLog = (log) => Array.isArray(log) && log.every((a) => isObject(a) && ACTIVITY_TYPES.includes(a.type)
+  && Number.isFinite(a.at) && /^\d{4}-\d{2}-\d{2}$/.test(a.day) && count(a.points));
 
 /** Read progress from text. Throws if it isn't valid chess-tutor progress. */
 export function parseProgress(text) {
   let p;
   try { p = JSON.parse(text); } catch { throw new Error("That file isn't a chess tutor backup."); }
   if (isObject(p) && p.format > FORMAT) throw new Error("That backup is from a newer version of the app.");
-  const ok = isObject(p) && [1, 2, 3].includes(p.format) && Array.isArray(p.completed) && Array.isArray(p.attempts) && isObject(p.drills)
-    && (p.format === FORMAT ? validNow(p) : validOld(p))
+  const ok = isObject(p) && [1, 2, 3, 4].includes(p.format) && Array.isArray(p.completed) && Array.isArray(p.attempts) && isObject(p.drills)
+    && (p.format >= 3 ? validNow(p) : validOld(p))
+    && (p.format < 4 || validLog(p.log))
     && p.attempts.every((a) => isObject(a) && typeof a.puzzle === "string" && Number.isFinite(a.at))
     && Object.entries(p.drills).every(([k, d]) => /^\d+$/.test(k) && Number(k) <= p.completed.length && isObject(d)
       && Array.isArray(d.queue) && d.queue.length > 0 && d.queue.every((id) => typeof id === "string")
@@ -61,6 +74,7 @@ export function parseProgress(text) {
   if (!ok) throw new Error("That file isn't a chess tutor backup.");
   if (p.format === 1) p = from1(p);
   if (p.format === 2) p = from2(p);
+  if (p.format === 3) p = from3(p);
   return p;
 }
 

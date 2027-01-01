@@ -17,7 +17,8 @@ const ENDINGS = {
   fifty: { drawn: "A draw: 50 moves each without a capture or a pawn move." },
 };
 
-export function createGameScreen({ showScreen, askPromotion }) {
+/** onFinish: called once when a game is played to its end, not when it's resigned. Returns what to say was earned. */
+export function createGameScreen({ showScreen, askPromotion, onFinish }) {
   let game = loadGame(localStorage);
   let engine = null; // a promise, once a game has needed it
   let turn = 0; // goes up whenever the game moves on or is left, so old moves and animations stop
@@ -85,6 +86,7 @@ export function createGameScreen({ showScreen, askPromotion }) {
     showScreen("game");
     $("gameTitle").textContent = LEVELS[game.level].name;
     message("");
+    $("gameEarned").textContent = "";
     board.show(game.fen, game.side);
     const last = game.moves.at(-1);
     board.mark("last", last ? [last.slice(0, 2), last.slice(2, 4)] : []);
@@ -127,6 +129,7 @@ export function createGameScreen({ showScreen, askPromotion }) {
     board.play(uci);
     save();
     nextTurn();
+    if (game.result) $("gameEarned").textContent = onFinish({ level: game.level, outcome: game.result.outcome });
   }
 
   async function askEngine() {

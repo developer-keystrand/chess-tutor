@@ -1,5 +1,6 @@
 // The tutor: decides what comes next. No screen code, so it can be tested on its own.
 import { Chess } from "./lib/chess.js";
+import { record } from "./activity.js";
 import { choosePuzzles, pickNext, tacticOf, upcoming } from "./path.js";
 
 export const MAX_WRONG = 3;
@@ -55,9 +56,15 @@ export function createTutor({ puzzles, progress, save = () => {}, now = Date.now
   /** Tactics he has drilled at least once: what a mixed review can draw on. */
   const learned = () => [...new Set(progress.completed.filter((t) => t.type === "drill").map((t) => t.tactic))];
 
-  /** Keep a finished task's result, and when it was the current one, decide what comes next. */
+  /** Log a finished task, keep its result, and when it was the current one, decide what comes next. */
   function finishTask(result) {
     const before = progress.completed[index];
+    const { type, tactic, part, lap } = task;
+    const { at, ...solved } = result;
+    record(progress.log, {
+      type, ...(type === "mixed" ? { part } : { tactic }), lap, ...solved,
+      ...(before && !before.missed && { replay: true }), // a lesson he went past isn't a replay
+    }, at);
     if (!before) {
       progress.completed.push({ ...task, ...result });
       progress.current = null;

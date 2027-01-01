@@ -37,11 +37,13 @@ button.quiet { background: none; border-color: transparent; color: var(--muted);
 button.danger { background: var(--bad); border-color: var(--bad); color: var(--bg); }
 
 /* Path */
-#pathScreen header { display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0;
+#pathScreen header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; position: sticky; top: 0;
   background: var(--bg); z-index: 1; padding: 4px 0; gap: 4px; }
 #pathScreen h1 { flex: 1; }
 #pathScreen h1, #playComputer { white-space: nowrap; }
 #playComputer { padding-inline: 12px; }
+#stats { flex: 1 0 100%; display: flex; justify-content: space-between; align-items: center; padding-inline: 14px; font-variant-numeric: tabular-nums; }
+#stats span { font-weight: 400; color: var(--muted); }
 #update { background: var(--last); border-color: var(--last); color: #23282a; margin-top: 8px; }
 #path h2 { font-size: 15px; color: var(--muted); margin: 20px 0 10px; }
 #path ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -128,6 +130,26 @@ legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
 #summaryTactic { color: var(--muted); }
 #summaryTitle { font-size: 26px; }
 #score { font-size: 72px; font-weight: 700; color: var(--good); font-variant-numeric: tabular-nums; line-height: 1.3; }
+
+.earned { font-weight: 600; text-align: center; }
+#earned { margin-top: 24px; }
+#gameEarned { min-height: 1.4em; margin-bottom: 12px; }
+
+/* Progress */
+#progressScreen { gap: 12px; }
+#progressScreen header { display: flex; align-items: center; gap: 10px; }
+#progressScreen header h2 { font-size: 20px; }
+#progressScreen section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+#progressScreen h3 { margin: 0; font-size: 15px; color: var(--muted); }
+.big { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#streakLongest, #weekBest { color: var(--muted); }
+#week { list-style: none; margin: 10px 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+#week li { display: grid; justify-items: center; gap: 4px; font-size: 14px; color: var(--muted); }
+#week i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line);
+  font-style: normal; font-weight: 700; }
+#week .played i { background: var(--main); border-color: var(--main); color: var(--on-main); }
+#week .today { color: var(--fg); font-weight: 700; }
+#week .today i { outline: 2px solid var(--main); outline-offset: 2px; }
 
 dialog { color: var(--fg); background: var(--card); border: 0; border-radius: 16px; padding: 20px; width: min(92vw, 400px); }
 dialog::backdrop { background: rgb(0 0 0 / .5); }
